@@ -10,8 +10,8 @@ type Token struct {
 // TokenTypes
 
 const (
-	ILLEGAL   = "ILLEGAL"
-	EndOfFile = "EOF"
+	ILLEGAL   TokenType = "ILLEGAL"
+	EndOfFile TokenType = "EOF"
 
 	IDENT = "IDENT"
 	INT   = "INT"
@@ -22,15 +22,46 @@ const (
 	MULTIPLICATION = "*"
 	DIVISION       = "/"
 
-	COMMA      = ","
-	SEMI_COLON = ";"
+	COMMA        = ","
+	SEMI_COLON   = ";"
+	BANG         = "!"
+	LESS_THAN    = "<"
+	GREATER_THAN = ">"
 
 	LEFT_PAREN  = "("
 	RIGHT_PAREN = ")"
 
-	LEFT_BRACE  = "}"
-	RIGHT_BRACE = "{"
+	LEFT_BRACE  = "{"
+	RIGHT_BRACE = "}"
 
-	FUNCTION = "FUNCTION"
-	LET      = "LET"
+	FUNCTION  = "FUNCTION"
+	LET       = "LET"
+	IF        = "if"
+	ELSE      = "else"
+	RETURN    = "return"
+	TRUE      = "true"
+	FALSE     = "false"
+	EQUALITY  = "=="
+	NOT_EQUAL = "!="
 )
+
+var KeyWords = map[string]TokenType{
+	"fun":    FUNCTION,
+	"let":    LET,
+	"if":     IF,
+	"else":   ELSE,
+	"return": RETURN,
+	"true":   TRUE,
+	"false":  FALSE,
+	"==":     EQUALITY,
+	"!=":     NOT_EQUAL,
+}
+
+func LookUpIDENT(identifier string) TokenType {
+	// if 'identifier' is a keyword, then return the type
+	if token, ok := KeyWords[identifier]; ok {
+		return token
+	}
+
+	return IDENT
+}
