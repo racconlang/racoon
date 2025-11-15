@@ -52,9 +52,9 @@ func (l *Lexer) NextToken() token.Token {
 		tok = l.newToken(token.LEFT_BRACE, l.ch)
 	case '!':
 		if l.Peek() == '=' {
-			curreChar := l.ch
+			curChar := l.ch
 			l.readChar() // read next character
-			finalChar := string(curreChar) + string(l.ch)
+			finalChar := string(curChar) + string(l.ch)
 			tok = token.Token{Type: token.NOT_EQUAL, Literal: finalChar}
 		} else {
 			tok = l.newToken(token.BANG, l.ch)
@@ -125,6 +125,7 @@ func (l *Lexer) cursorIsAtEndOfLine() bool {
 }
 
 func (l *Lexer) eatWhiteSpace() {
+	// if the character is a whitespace or newline or tab or space or null or non-breaking space
 	for l.ch == '\t' || l.ch == '\n' || l.ch == '\v' || l.ch == '\f' || l.ch == '\r' || l.ch == ' ' || l.ch == 0x85 || l.ch == 0xA0 {
 		l.readChar()
 	}
