@@ -13,36 +13,37 @@ const (
 	ILLEGAL   TokenType = "ILLEGAL"
 	EndOfFile TokenType = "EOF"
 
-	IDENT = "IDENT"
-	INT   = "INT"
+	IDENT TokenType = "IDENT"
+	INT   TokenType = "INT"
 
-	ASSIGN         = "="
-	PLUS           = "+"
-	MINUS          = "-"
-	MULTIPLICATION = "*"
-	DIVISION       = "/"
+	ASSIGN         TokenType = "="
+	PLUS           TokenType = "+"
+	MINUS          TokenType = "-"
+	MULTIPLICATION TokenType = "*"
+	DIVISION       TokenType = "/"
 
-	COMMA        = ","
-	SEMI_COLON   = ";"
-	BANG         = "!"
-	LESS_THAN    = "<"
-	GREATER_THAN = ">"
+	COMMA        TokenType = ","
+	SEMI_COLON   TokenType = ";"
+	BANG         TokenType = "!"
+	LESS_THAN    TokenType = "<"
+	GREATER_THAN TokenType = ">"
 
-	LEFT_PAREN  = "("
-	RIGHT_PAREN = ")"
+	LEFT_PAREN  TokenType = "("
+	RIGHT_PAREN TokenType = ")"
 
-	LEFT_BRACE  = "{"
-	RIGHT_BRACE = "}"
+	LEFT_BRACE  TokenType = "{"
+	RIGHT_BRACE TokenType = "}"
 
-	FUNCTION  = "FUNCTION"
-	LET       = "LET"
-	IF        = "if"
-	ELSE      = "else"
-	RETURN    = "return"
-	TRUE      = "true"
-	FALSE     = "false"
-	EQUALITY  = "=="
-	NOT_EQUAL = "!="
+	FUNCTION  TokenType = "FUNCTION"
+	LET       TokenType = "LET"
+	IF        TokenType = "if"
+	ELSE      TokenType = "else"
+	RETURN    TokenType = "return"
+	TRUE      TokenType = "true"
+	FALSE     TokenType = "FALSE"
+	FIRE      TokenType = "FIRE"
+	EQUALITY  TokenType = "=="
+	NOT_EQUAL TokenType = "!="
 )
 
 var KeyWords = map[string]TokenType{
@@ -53,6 +54,7 @@ var KeyWords = map[string]TokenType{
 	"return": RETURN,
 	"true":   TRUE,
 	"false":  FALSE,
+	"fire":   FIRE,
 	"==":     EQUALITY,
 	"!=":     NOT_EQUAL,
 }
