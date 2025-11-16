@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"fmt"
 	"kompyla/ast"
 	"kompyla/lexer"
 	"kompyla/token"
@@ -8,6 +9,8 @@ import (
 
 type Parser struct {
 	l *lexer.Lexer
+
+	errors []string
 
 	// capture the token at cursor's position
 	curToken token.Token
@@ -46,6 +49,10 @@ func (p *Parser) ParseProgram() (progam *ast.Program) {
 	}
 
 	return progam
+}
+
+func (p *Parser) Errors() []string {
+	return p.errors
 }
 
 func (p *Parser) parseStatement() (stmt ast.Statement) {
@@ -101,4 +108,9 @@ func (p *Parser) expectPeek(expectation token.TokenType) bool {
 	}
 
 	return false
+}
+
+func (p *Parser) peekError(t token.TokenType) {
+	errMsg := fmt.Sprintf("expected next token to be %s, got %s insted", p.peekToken.Type, t)
+	p.errors = append(p.errors, errMsg)
 }

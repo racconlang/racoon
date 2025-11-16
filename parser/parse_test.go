@@ -17,6 +17,8 @@ func TestParse_LetStatement(t *testing.T) {
 	parser := New(lexer)
 
 	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
 	if program == nil {
 		t.Fatalf("ParseProgram returned nil")
 	}
@@ -68,4 +70,17 @@ func testLetStatement(t *testing.T, stmt ast.Statement, identifier string) (pass
 
 	passed = true
 	return passed
+}
+
+func checkParserErrors(t *testing.T, p *Parser) {
+	errors := p.Errors()
+	if len(errors) == 0 {
+		return
+	}
+
+	t.Errorf("parser had %d while parsing code", len(errors))
+	for _, err := range errors {
+		t.Errorf("parser error: %q", err)
+	}
+	t.FailNow()
 }
