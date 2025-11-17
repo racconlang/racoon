@@ -1,9 +1,13 @@
 package ast
 
-import "kompyla/token"
+import (
+	"bytes"
+	"kompyla/token"
+)
 
 type Node interface {
 	TokenLiteral() string
+	String() string
 }
 
 type Statement interface {
@@ -28,6 +32,16 @@ func (p *Program) TokenLiteral() (l string) {
 	return l
 }
 
+func (p *Program) String() string {
+	var result bytes.Buffer
+
+	for _, s := range p.Statements {
+		result.WriteString(s.String())
+	}
+
+	return result.String()
+}
+
 // Defines the structure of a let statement in come
 // let <identifier> = <expression>
 // example:
@@ -40,6 +54,21 @@ type LetStatement struct {
 
 func (ls LetStatement) TokenLiteral() string { return ls.Token.Literal }
 func (ls LetStatement) statementNode()       {}
+func (ls LetStatement) String() string {
+	var result bytes.Buffer
+
+	// let lang = "come";
+	result.WriteString(ls.TokenLiteral() + " ") // let
+	result.WriteString(ls.Name.TokenLiteral())  // come
+	result.WriteString(" = ")                   // =
+
+	if ls.Value != nil {
+		result.WriteString(ls.Value.String()) // "come"
+	}
+	result.WriteString(";") //;
+
+	return result.String()
+}
 
 // Identifiers are expressions
 type Identifier struct {
@@ -49,6 +78,7 @@ type Identifier struct {
 
 func (id Identifier) TokenLiteral() string { return id.Token.Literal }
 func (id Identifier) expressionNode()      {}
+func (id Identifier) String() string       { return id.Value }
 
 // Defines the structure of a return statement in come
 // return <expression>
@@ -62,3 +92,37 @@ type ReturnStatement struct {
 
 func (rs ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
 func (rs ReturnStatement) statementNode()       {}
+func (rs ReturnStatement) String() string {
+	var result bytes.Buffer
+
+	// return <expression>;
+	result.WriteString(rs.TokenLiteral() + " ") // return
+
+	if rs.ReturnValue != nil {
+		result.WriteString(rs.ReturnValue.String() + "") // <expression>
+	}
+
+	result.WriteString(";") // ;
+
+	return result.String()
+}
+
+// Defines the structure of an expression
+//
+// example:
+// 5 + 40
+// 4++
+type ExpressionStatement struct {
+	Token      token.Token
+	Expression Expression
+}
+
+func (es *ExpressionStatement) statementNode()       {}
+func (es *ExpressionStatement) TokenLiteral() string { return es.Token.Literal }
+func (es *ExpressionStatement) String() (out string) {
+	// 5+4
+	if es.Expression != nil {
+		out = es.Expression.String()
+	}
+	return out
+}

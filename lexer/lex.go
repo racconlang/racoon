@@ -33,7 +33,15 @@ func (l *Lexer) NextToken() token.Token {
 			tok = l.newToken(token.ASSIGN, l.ch)
 		}
 	case '+':
-		tok = l.newToken(token.PLUS, l.ch)
+		// check the next character
+		if l.Peek() == '+' {
+			currentChar := string(l.ch)
+			l.readChar()
+			finalChar := currentChar + string(l.ch)
+			tok = token.Token{Type: token.INCREMENT, Literal: finalChar}
+		} else {
+			tok = l.newToken(token.PLUS, l.ch)
+		}
 	case '*':
 		tok = l.newToken(token.MULTIPLICATION, l.ch)
 	case '/':
@@ -64,7 +72,14 @@ func (l *Lexer) NextToken() token.Token {
 	case '>':
 		tok = l.newToken(token.GREATER_THAN, l.ch)
 	case '-':
-		tok = l.newToken(token.MINUS, l.ch)
+		if l.Peek() == '-' {
+			curChar := l.ch
+			l.readChar() // read the next character
+			finalchar := string(curChar) + string(l.ch)
+			tok = token.Token{Type: token.DECREMENT, Literal: finalchar}
+		} else {
+			tok = l.newToken(token.MINUS, l.ch)
+		}
 	case 0:
 		tok.Literal = ""
 		tok.Type = token.EndOfFile

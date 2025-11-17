@@ -59,13 +59,12 @@ func (p *Parser) parseStatement() (stmt ast.Statement) {
 	switch p.curToken.Type {
 	case token.LET:
 		stmt = p.parseLetStatement()
-		return stmt
 	case token.RETURN:
 		stmt = p.parseReturnStatement()
-		return stmt
 	default:
 		return nil // statement is nil be default
 	}
+	return stmt
 }
 
 // The syntax for let statement
@@ -102,6 +101,11 @@ func (p *Parser) parseReturnStatement() (rstmt *ast.ReturnStatement) {
 
 	// return
 	rstmt = &ast.ReturnStatement{Token: p.curToken}
+
+	//skip expression
+	for !p.curTokenIs(token.SEMI_COLON) {
+		p.nextToken()
+	}
 
 	return rstmt
 }

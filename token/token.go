@@ -25,6 +25,8 @@ const (
 	MINUS          TokenType = "-"
 	MULTIPLICATION TokenType = "*"
 	DIVISION       TokenType = "/"
+	DECREMENT      TokenType = "--"
+	INCREMENT      TokenType = "++"
 
 	COMMA        TokenType = ","
 	SEMI_COLON   TokenType = ";"

@@ -12,7 +12,7 @@ type TestStruct struct {
 
 func TestLexer_Expressions(t *testing.T) {
 
-	input := `=+(){},;`
+	input := `=+(){},;--++`
 
 	tests := []TestStruct{
 		{token.ASSIGN, "="},
@@ -23,6 +23,8 @@ func TestLexer_Expressions(t *testing.T) {
 		{token.RIGHT_BRACE, "}"},
 		{token.COMMA, ","},
 		{token.SEMI_COLON, ";"},
+		{token.DECREMENT, "--"},
+		{token.INCREMENT, "++"},
 		{token.EndOfFile, ""},
 	}
 
