@@ -8,7 +8,7 @@ import (
 
 func TestParse_LetStatement(t *testing.T) {
 	input := `
-		let x  = 5;
+		let x = 5;
 		let y = 10;
 		let foobar = 100;
 	`
@@ -41,6 +41,45 @@ func TestParse_LetStatement(t *testing.T) {
 			return
 		}
 	}
+}
+
+func TestParse_ReturnStatement(t *testing.T) {
+	input := `
+		return a;
+		return a + b;
+		return print(40);
+	`
+
+	l := lexer.New(input)
+	parser := New(l)
+
+	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
+	if len(program.Statements) != 3 {
+		t.Fatalf("program.Statements produced %d, expected 3 statments", len(program.Statements))
+	}
+
+	for _, stmt := range program.Statements {
+		if !testReturnStatement(t, stmt) {
+			return
+		}
+	}
+}
+
+func testReturnStatement(t *testing.T, stmt ast.Statement) (passed bool) {
+	returnStmt, ok := stmt.(*ast.ReturnStatement)
+	if !ok {
+		t.Errorf("statement is not a ReturnStatement go=%T", stmt)
+		return passed
+	}
+
+	if returnStmt.TokenLiteral() != "return" {
+		t.Errorf("returnStmt.TokenLiteral not 'return', got %q", returnStmt.TokenLiteral())
+		return passed
+	}
+
+	return passed
 }
 
 func testLetStatement(t *testing.T, stmt ast.Statement, identifier string) (passed bool) {

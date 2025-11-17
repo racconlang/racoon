@@ -49,3 +49,16 @@ type Identifier struct {
 
 func (id Identifier) TokenLiteral() string { return id.Token.Literal }
 func (id Identifier) expressionNode()      {}
+
+// Defines the structure of a return statement in come
+// return <expression>
+// example:
+// return 5
+// return add(10)
+type ReturnStatement struct {
+	Token       token.Token // return
+	ReturnValue Expression
+}
+
+func (rs ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
+func (rs ReturnStatement) statementNode()       {}

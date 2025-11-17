@@ -2,6 +2,10 @@ package token
 
 type TokenType string
 
+func (t TokenType) String() string {
+	return string(t)
+}
+
 type Token struct {
 	Type    TokenType
 	Literal string

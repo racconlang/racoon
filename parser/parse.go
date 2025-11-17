@@ -60,6 +60,9 @@ func (p *Parser) parseStatement() (stmt ast.Statement) {
 	case token.LET:
 		stmt = p.parseLetStatement()
 		return stmt
+	case token.RETURN:
+		stmt = p.parseReturnStatement()
+		return stmt
 	default:
 		return nil // statement is nil be default
 	}
@@ -92,6 +95,17 @@ func (p *Parser) parseLetStatement() (lstmt *ast.LetStatement) {
 	return lstmt
 }
 
+// The syntax for return statement
+//
+// return <Expression>
+func (p *Parser) parseReturnStatement() (rstmt *ast.ReturnStatement) {
+
+	// return
+	rstmt = &ast.ReturnStatement{Token: p.curToken}
+
+	return rstmt
+}
+
 func (p *Parser) curTokenIs(ttype token.TokenType) bool {
 	return p.curToken.Type == ttype
 }
@@ -106,11 +120,11 @@ func (p *Parser) expectPeek(expectation token.TokenType) bool {
 		p.nextToken() // move cursor forward
 		return true
 	}
-
+	p.peekError(expectation) // track error, wrong expectation
 	return false
 }
 
 func (p *Parser) peekError(t token.TokenType) {
-	errMsg := fmt.Sprintf("expected next token to be %s, got %s insted", p.peekToken.Type, t)
+	errMsg := fmt.Sprintf("expected next token to be %s, got %s insted", t, p.peekToken.Type)
 	p.errors = append(p.errors, errMsg)
 }
