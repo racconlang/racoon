@@ -8,9 +8,9 @@ import (
 func TestNode_String(t *testing.T) {
 
 	// let lang = "come"
-	program := Program{
+	program := &Program{
 		Statements: []Statement{
-			LetStatement{
+			&LetStatement{
 				Token: token.Token{Type: token.LET, Literal: "let"},
 				Name: &Identifier{
 					Token: token.Token{Type: token.IDENT, Literal: "lang"},

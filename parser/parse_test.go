@@ -67,6 +67,72 @@ func TestParse_ReturnStatement(t *testing.T) {
 	}
 }
 
+func TestParse_Expression(t *testing.T) {
+	input := "scores"
+
+	l := lexer.New(input)
+	parser := New(l)
+
+	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
+	// validate program statements
+	if len(program.Statements) != 1 {
+		t.Fatalf("program does not have enough statements, got=%d", len(program.Statements))
+	}
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Errorf("program.Statements[0] statement is not ast.ExpressionStatement, got=%T", program.Statements[0])
+	}
+
+	// get the identifier
+	ident, ok := stmt.Expression.(*ast.Identifier)
+	if !ok {
+		t.Fatalf("expression is not ast.Identifier, got=%T", stmt.Expression)
+	}
+	if ident.Value != "scores" {
+		t.Errorf("ident.Value is not %s. got=%T", input, ident.Value)
+	}
+
+	if ident.TokenLiteral() != "scores" {
+		t.Errorf("ident.TokenLiteral() is not %s. got=%T", input, ident.Value)
+	}
+
+}
+
+func TestParse_IntegerLiteralExpression(t *testing.T) {
+	input := "5;"
+
+	l := lexer.New(input)
+	parser := New(l)
+
+	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
+	if len(program.Statements) != 1 {
+		t.Fatalf("program does not have enough statements, got=%d", len(program.Statements))
+	}
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Errorf("program.Statements[0] statement is not ast.ExpressionStatement, got=%T", program.Statements[0])
+	}
+
+	intLiteral, ok := stmt.Expression.(*ast.IntegerLiteral)
+	if !ok {
+		t.Fatalf("expression is not ast.Identifier, got=%T", stmt.Expression)
+	}
+
+	if intLiteral.Value != 5 {
+		t.Errorf("integer literal value not %d, got=%d", 5, intLiteral.Value)
+	}
+
+	if intLiteral.TokenLiteral() != "5" {
+		t.Errorf("intLiteral.TokenLiteral() not %s. got=%s", "5", intLiteral.TokenLiteral())
+	}
+}
+
 func testReturnStatement(t *testing.T, stmt ast.Statement) (passed bool) {
 	returnStmt, ok := stmt.(*ast.ReturnStatement)
 	if !ok {

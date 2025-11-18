@@ -52,9 +52,9 @@ type LetStatement struct {
 	Value Expression
 }
 
-func (ls LetStatement) TokenLiteral() string { return ls.Token.Literal }
-func (ls LetStatement) statementNode()       {}
-func (ls LetStatement) String() string {
+func (ls *LetStatement) TokenLiteral() string { return ls.Token.Literal }
+func (ls *LetStatement) statementNode()       {}
+func (ls *LetStatement) String() string {
 	var result bytes.Buffer
 
 	// let lang = "come";
@@ -76,9 +76,9 @@ type Identifier struct {
 	Value string
 }
 
-func (id Identifier) TokenLiteral() string { return id.Token.Literal }
-func (id Identifier) expressionNode()      {}
-func (id Identifier) String() string       { return id.Value }
+func (id *Identifier) TokenLiteral() string { return id.Token.Literal }
+func (id *Identifier) expressionNode()      {}
+func (id *Identifier) String() string       { return id.Value }
 
 // Defines the structure of a return statement in come
 // return <expression>
@@ -90,9 +90,9 @@ type ReturnStatement struct {
 	ReturnValue Expression
 }
 
-func (rs ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
-func (rs ReturnStatement) statementNode()       {}
-func (rs ReturnStatement) String() string {
+func (rs *ReturnStatement) TokenLiteral() string { return rs.Token.Literal }
+func (rs *ReturnStatement) statementNode()       {}
+func (rs *ReturnStatement) String() string {
 	var result bytes.Buffer
 
 	// return <expression>;
@@ -126,3 +126,12 @@ func (es *ExpressionStatement) String() (out string) {
 	}
 	return out
 }
+
+type IntegerLiteral struct {
+	Token token.Token // IDENT
+	Value int64
+}
+
+func (id *IntegerLiteral) TokenLiteral() string { return id.Token.Literal }
+func (id *IntegerLiteral) expressionNode()      {}
+func (id *IntegerLiteral) String() string       { return id.Token.Literal }

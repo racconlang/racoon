@@ -5,6 +5,7 @@ import (
 	"kompyla/ast"
 	"kompyla/lexer"
 	"kompyla/token"
+	"strconv"
 )
 
 type Parser struct {
@@ -17,10 +18,28 @@ type Parser struct {
 
 	// captures the next token
 	peekToken token.Token
+
+	prefixParseFns map[token.TokenType]prefixParseFn
+	infixParseFns  map[token.TokenType]infixParseFn
 }
+
+const (
+	_ int = iota
+	LOWEST
+	EQUALS
+	LESS_GREATER
+	SUM
+	PRODUCT
+	PREFIX
+	CALL
+)
 
 func New(l *lexer.Lexer) (p *Parser) {
 	p = &Parser{l: l}
+
+	p.prefixParseFns = make(map[token.TokenType]prefixParseFn)
+	p.registerPrefix(token.IDENT, p.parseIdentifier)
+	p.registerPrefix(token.INT, p.parseIntegerLiteral)
 
 	// we are calling nextToken twice at the intialization of the parser
 	// this is because we want to populate curToken and peekToken
@@ -62,7 +81,7 @@ func (p *Parser) parseStatement() (stmt ast.Statement) {
 	case token.RETURN:
 		stmt = p.parseReturnStatement()
 	default:
-		return nil // statement is nil be default
+		return p.parseExpressionStatement()
 	}
 	return stmt
 }
@@ -110,6 +129,57 @@ func (p *Parser) parseReturnStatement() (rstmt *ast.ReturnStatement) {
 	return rstmt
 }
 
+// The syntax for expression statement
+//
+// Example:
+// <expression> + <expression>;
+// 5 + 5;
+func (p *Parser) parseExpressionStatement() (estmt *ast.ExpressionStatement) {
+	// 5
+	estmt = &ast.ExpressionStatement{Token: p.curToken}
+
+	// + 5
+	estmt.Expression = p.parseExpression(LOWEST)
+
+	// ;
+	if p.peekIs(token.SEMI_COLON) {
+		p.nextToken()
+	}
+
+	return estmt
+}
+
+func (p *Parser) parseIdentifier() (id ast.Expression) {
+	id = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+	return id
+}
+
+func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
+	prefixFn := p.prefixParseFns[p.curToken.Type]
+	if prefixFn == nil {
+		return leftExp
+	}
+
+	leftExp = prefixFn()
+
+	return leftExp
+}
+
+func (p *Parser) parseIntegerLiteral() ast.Expression {
+	literal := &ast.IntegerLiteral{Token: p.curToken}
+
+	value, err := strconv.ParseInt(p.curToken.Literal, 0, 64)
+	if err != nil {
+		msg := fmt.Sprintf("could not parse integer %q as integer", p.curToken.Literal)
+		p.errors = append(p.errors, msg)
+		return literal
+	}
+
+	literal.Value = value
+
+	return literal
+}
+
 func (p *Parser) curTokenIs(ttype token.TokenType) bool {
 	return p.curToken.Type == ttype
 }
@@ -128,7 +198,20 @@ func (p *Parser) expectPeek(expectation token.TokenType) bool {
 	return false
 }
 
+func (p *Parser) registerPrefix(tType token.TokenType, fn prefixParseFn) {
+	p.prefixParseFns[tType] = fn
+}
+
+func (p *Parser) registerInfix(tType token.TokenType, fn infixParseFn) {
+	p.infixParseFns[tType] = fn
+}
+
 func (p *Parser) peekError(t token.TokenType) {
 	errMsg := fmt.Sprintf("expected next token to be %s, got %s insted", t, p.peekToken.Type)
 	p.errors = append(p.errors, errMsg)
 }
+
+type (
+	prefixParseFn func() ast.Expression
+	infixParseFn  func(ast.Expression) ast.Expression
+)
