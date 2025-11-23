@@ -5,7 +5,7 @@ run:
 	go run main.go
 
 build:
-	go build -o come main.go
+	go build -o rilla main.go
 
 clean:
 	rm -f come

@@ -144,7 +144,7 @@ go install github.com/tdadadavid/rilla@latest
 ```
 rilla/
  ├── cmd/
- │    └── rilla/         # CLI
+ │    └── rilla/          # CLI
  ├── lexer/               # Tokenizer
  ├── parser/              # Pratt parser
  ├── ast/                 # AST definitions
