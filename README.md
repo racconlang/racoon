@@ -144,17 +144,17 @@ go install github.com/tdadadavid/rilla@latest
 ```
 rilla/
  ├── cmd/
- │    └── rilla/          # CLI
+ │    └── rilla/         # CLI
  ├── lexer/               # Tokenizer
  ├── parser/              # Pratt parser
  ├── ast/                 # AST definitions
  ├── types/               # Type system
  ├── rir/                 # Intermediate representation
+ ├── token/               # keywords definition
  ├── codegen/             # Assembly emitter
  ├── runtime/             # Concurrency scheduler, stacks, channels
  ├── emitter/             # ELF/Mach-O writer
- ├── examples/
- └── tests/
+ └──  examples/
 ```
 
 ---
