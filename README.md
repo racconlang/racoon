@@ -134,7 +134,7 @@ Run:
 Install Rilla:
 
 ```bash
-go install github.com/yourname/rilla@latest
+go install github.com/tdadadavid/rilla@latest
 ```
 
 ---
