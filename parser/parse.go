@@ -23,6 +23,11 @@ type Parser struct {
 	infixParseFns  map[token.TokenType]infixParseFn
 }
 
+type (
+	prefixParseFn func() ast.Expression
+	infixParseFn  func(ast.Expression) ast.Expression
+)
+
 const (
 	_ int = iota
 	LOWEST
@@ -40,6 +45,8 @@ func New(l *lexer.Lexer) (p *Parser) {
 	p.prefixParseFns = make(map[token.TokenType]prefixParseFn)
 	p.registerPrefix(token.IDENT, p.parseIdentifier)
 	p.registerPrefix(token.INT, p.parseIntegerLiteral)
+	p.registerPrefix(token.BANG, p.parsePrefixExpression)
+	p.registerPrefix(token.MINUS, p.parsePrefixExpression)
 
 	// we are calling nextToken twice at the intialization of the parser
 	// this is because we want to populate curToken and peekToken
@@ -157,6 +164,7 @@ func (p *Parser) parseIdentifier() (id ast.Expression) {
 func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	prefixFn := p.prefixParseFns[p.curToken.Type]
 	if prefixFn == nil {
+		p.noPrefixParseFnError(p.curToken.Type)
 		return leftExp
 	}
 
@@ -178,6 +186,23 @@ func (p *Parser) parseIntegerLiteral() ast.Expression {
 	literal.Value = value
 
 	return literal
+}
+
+// parse prefix expressions like !5, -20, !isTaken
+func (p *Parser) parsePrefixExpression() ast.Expression {
+	// construct the prefix token <!>
+	expression := &ast.PrefixExpression{
+		Token:    p.curToken,
+		Operator: p.curToken.Literal,
+	}
+
+	// move to the next token
+	p.nextToken()
+
+	// construct the right side in the prefix expression eg ! <5>
+	expression.Right = p.parseExpression(PREFIX)
+
+	return expression
 }
 
 func (p *Parser) curTokenIs(ttype token.TokenType) bool {
@@ -211,7 +236,7 @@ func (p *Parser) peekError(t token.TokenType) {
 	p.errors = append(p.errors, errMsg)
 }
 
-type (
-	prefixParseFn func() ast.Expression
-	infixParseFn  func(ast.Expression) ast.Expression
-)
+func (p *Parser) noPrefixParseFnError(t token.TokenType) {
+	msg := fmt.Sprintf("no prefix parse function found for %s", t)
+	p.errors = append(p.errors, msg)
+}

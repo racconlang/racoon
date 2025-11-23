@@ -1,6 +1,7 @@
 package parser
 
 import (
+	"fmt"
 	"kompyla/ast"
 	"kompyla/lexer"
 	"testing"
@@ -119,17 +120,80 @@ func TestParse_IntegerLiteralExpression(t *testing.T) {
 		t.Errorf("program.Statements[0] statement is not ast.ExpressionStatement, got=%T", program.Statements[0])
 	}
 
-	intLiteral, ok := stmt.Expression.(*ast.IntegerLiteral)
+	if !testIntegerLiteral(t, stmt.Expression, 5) {
+		return
+	}
+}
+
+func testIntegerLiteral(t *testing.T, stmt ast.Expression, value int64) (passed bool) {
+	intLiteral, ok := stmt.(*ast.IntegerLiteral)
 	if !ok {
-		t.Fatalf("expression is not ast.Identifier, got=%T", stmt.Expression)
+		t.Errorf("expression is not ast.IntegerLiteral, got=%T", stmt)
+		return passed
 	}
 
-	if intLiteral.Value != 5 {
+	if intLiteral.Value != value {
 		t.Errorf("integer literal value not %d, got=%d", 5, intLiteral.Value)
+		return passed
 	}
 
-	if intLiteral.TokenLiteral() != "5" {
-		t.Errorf("intLiteral.TokenLiteral() not %s. got=%s", "5", intLiteral.TokenLiteral())
+	if intLiteral.TokenLiteral() != fmt.Sprintf("%d", value) {
+		t.Errorf("intLiteral.TokenLiteral() not %d. got=%s", value, intLiteral.TokenLiteral())
+		return passed
+	}
+
+	passed = true
+	return passed
+}
+
+func TestParse_PrefixExpression(t *testing.T) {
+	tests := []struct {
+		input    string
+		operator string
+		intValue int64
+	}{
+		{
+			input:    "!5",
+			operator: "!",
+			intValue: 5,
+		},
+		{
+			input:    "-5",
+			operator: "-",
+			intValue: 5,
+		},
+	}
+
+	for _, tt := range tests {
+		lexer := lexer.New(tt.input)
+		parser := New(lexer)
+
+		program := parser.ParseProgram()
+		checkParserErrors(t, parser)
+
+		if len(program.Statements) != 1 {
+			t.Fatalf("program.Statements does not contain %d statement, got=%d\n %v", 1, len(program.Statements), program.Statements)
+		}
+
+		stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+		if !ok {
+			t.Fatalf("program.Statements[0] is not an expression statement, got=%T", program.Statements[0])
+		}
+
+		prefixExp, ok := stmt.Expression.(*ast.PrefixExpression)
+		if !ok {
+			t.Fatalf("statement expression is not a prefix expression got=%T", stmt.Expression)
+		}
+
+		if prefixExp.Operator != tt.operator {
+			t.Fatalf("prefix.Operator is not %s. got=%s", tt.operator, prefixExp.Operator)
+		}
+
+		// NOTE: when testing prefix expressions the integer is always stored in the Right property of
+		// then PrefixExpression meaning that is what should be tested not the whole prefix expression
+		if !testIntegerLiteral(t, prefixExp.Right, tt.intValue) {
+			return
+		}
 	}
 }
 

@@ -135,3 +135,23 @@ type IntegerLiteral struct {
 func (id *IntegerLiteral) TokenLiteral() string { return id.Token.Literal }
 func (id *IntegerLiteral) expressionNode()      {}
 func (id *IntegerLiteral) String() string       { return id.Token.Literal }
+
+type PrefixExpression struct {
+	Token    token.Token //!,-,+,
+	Operator string
+	Right    Expression
+}
+
+func (id *PrefixExpression) TokenLiteral() string { return id.TokenLiteral() }
+func (id *PrefixExpression) expressionNode()      {}
+func (id *PrefixExpression) String() string {
+	// -4 is transformed in (-4)
+	var result bytes.Buffer
+
+	result.WriteString("(")
+	result.WriteString(id.Operator)
+	result.WriteString(id.Right.String())
+	result.WriteString(")")
+
+	return result.String()
+}
