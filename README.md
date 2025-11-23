@@ -256,5 +256,3 @@ Built with inspiration from:
 
 * *Writing a Compiler in Go* — Thorsten Ball
 * Go's scheduler and runtime design
-* x86-64 System V ABI
-* Zig and Odin compiler architectures
