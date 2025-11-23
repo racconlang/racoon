@@ -1,4 +1,4 @@
-# **🦍 gorilla Programming Language**
+# **🦍 Gorilla Programming Language**
 
 *A compiled, concurrent, Monkey-inspired language that generates real machine code — written in Go.*
 
