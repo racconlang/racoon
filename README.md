@@ -1,4 +1,4 @@
-# **🦍 Rilla Programming Language**
+# **🦍 gorilla Programming Language**
 
 *A compiled, concurrent, Monkey-inspired language that generates real machine code — written in Go.*
 
@@ -10,17 +10,17 @@
 
 ## **📌 Overview**
 
-**Rilla** is a small, fast, and expressive systems programming language inspired by the *Monkey* language — but extended far beyond it.
+**gorilla** is a small, fast, and expressive systems programming language inspired by the *Monkey* language — but extended far beyond it.
 
-Unlike Monkey’s interpreter-based approach, **Rilla is a real compiler**:
+Unlike Monkey’s interpreter-based approach, **gorilla is a real compiler**:
 
 * No bytecode
 * No virtual machine
 * No interpreter
 
-Rilla compiles `.ri` source files into **x86-64 assembly** and then into **native machine code** (ELF/Mach-O), allowing programs to run at full native speed.
+gorilla compiles `.ri` source files into **x86-64 assembly** and then into **native machine code** (ELF/Mach-O), allowing programs to run at full native speed.
 
-Rilla also ships with **native concurrency**, modeled after Go’s lightweight goroutines and channel-based communication — but implemented at the compiler/code generation level.
+gorilla also ships with **native concurrency**, modeled after Go’s lightweight goroutines and channel-based communication — but implemented at the compiler/code generation level.
 
 It is designed for learning, experimentation, and as a serious example of building a modern compiled language from scratch in Go.
 
@@ -73,9 +73,9 @@ It is designed for learning, experimentation, and as a serious example of buildi
 
 ---
 
-## **🧵 Rilla Concurrency Example**
+## **🧵 gorilla Concurrency Example**
 
-```rilla
+```gorilla
 let ch = chan int;
 
 spawn fn (ch chan int) {
@@ -88,7 +88,7 @@ print(value);    # Output: 42
 
 Concurrency features include:
 
-* `spawn fn(){ ... }` — lightweight goroutines (“rilla-routines”)
+* `spawn fn(){ ... }` — lightweight goroutines (“gorilla-routines”)
 * `chan T` — typed channels
 * `<-` send/receive syntax
 * Cooperative scheduler + runtime stack management
@@ -99,7 +99,7 @@ Concurrency features include:
 
 **`main.ri`**
 
-```rilla
+```gorilla
 let add = fn(a: int, b: int): int {
     return a + b;
 };
@@ -111,7 +111,7 @@ print(result);
 Compile:
 
 ```bash
-rilla build main.ri
+gorilla build main.ri
 ```
 
 Run:
@@ -131,10 +131,10 @@ Run:
 * `nasm` installed
 * Linux or macOS (Windows backend coming later)
 
-Install Rilla:
+Install gorilla:
 
 ```bash
-go install github.com/tdadadavid/rilla@latest
+go install github.com/tdadadavid/gorilla@latest
 ```
 
 ---
@@ -142,9 +142,9 @@ go install github.com/tdadadavid/rilla@latest
 ## **📁 Project Structure**
 
 ```
-rilla/
+gorilla/
  ├── cmd/
- │    └── rilla/          # CLI
+ │    └── gorilla/          # CLI
  ├── lexer/               # Tokenizer
  ├── parser/              # Pratt parser
  ├── ast/                 # AST definitions
