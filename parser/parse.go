@@ -245,7 +245,7 @@ func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	leftExp = prefixFn()
 
 	// keep parsing until we meet a semi-colon or we encounter an operator with
-	// precedence less than the current precedence
+	// precedence less than the current precedence then break the recursion
 	for !p.peekIs(token.SEMI_COLON) && precedence < p.peekPrecedence() {
 		infixFn := p.infixParseFns[p.peekToken.Type]
 		if infixFn == nil {
