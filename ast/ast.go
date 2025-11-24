@@ -155,3 +155,26 @@ func (id *PrefixExpression) String() string {
 
 	return result.String()
 }
+
+// Also consider it a BinaryExpression
+type InfixExpression struct {
+	Token    token.Token // +
+	Right    Expression
+	Left     Expression
+	Operator string
+}
+
+func (id *InfixExpression) TokenLiteral() string { return id.TokenLiteral() }
+func (id *InfixExpression) expressionNode()      {}
+func (id *InfixExpression) String() string {
+	// 4-4 is transformed in (4-4)
+	var result bytes.Buffer
+
+	result.WriteString("(")
+	result.WriteString(id.Left.String())
+	result.WriteString(" " + id.Operator + " ")
+	result.WriteString(id.Right.String())
+	result.WriteString(")")
+
+	return result.String()
+}

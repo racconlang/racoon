@@ -28,6 +28,10 @@ type (
 	infixParseFn  func(ast.Expression) ast.Expression
 )
 
+// Pratt Parsing Algorithm
+// Reference: https://matklad.github.io/2020/04/13/simple-but-powerful-pratt-parsing.html
+
+// Operator Precedence
 const (
 	_ int = iota
 	LOWEST
@@ -39,14 +43,55 @@ const (
 	CALL
 )
 
+// the precedence increases downwards. ie Division & Multiplication has more precedence than Equals
+var precedences = map[token.TokenType]int{
+	token.EQUALS:         EQUALS,
+	token.NOT_EQUAL:      EQUALS,
+	token.LESS_THAN:      LESS_GREATER,
+	token.GREATER_THAN:   LESS_GREATER,
+	token.PLUS:           SUM,
+	token.MINUS:          SUM,
+	token.DIVISION:       PRODUCT,
+	token.MULTIPLICATION: PRODUCT,
+}
+
+// check the precedence of a next token
+func (p *Parser) peekPrecedence() int {
+	if p, ok := precedences[p.peekToken.Type]; ok {
+		return p
+	}
+
+	return LOWEST
+}
+
+// check the current precedence of the current token
+func (p *Parser) currPrecedence() int {
+	if p, ok := precedences[p.curToken.Type]; ok {
+		return p
+	}
+
+	return LOWEST
+}
+
 func New(l *lexer.Lexer) (p *Parser) {
 	p = &Parser{l: l}
 
 	p.prefixParseFns = make(map[token.TokenType]prefixParseFn)
+
 	p.registerPrefix(token.IDENT, p.parseIdentifier)
 	p.registerPrefix(token.INT, p.parseIntegerLiteral)
 	p.registerPrefix(token.BANG, p.parsePrefixExpression)
 	p.registerPrefix(token.MINUS, p.parsePrefixExpression)
+
+	p.infixParseFns = make(map[token.TokenType]infixParseFn)
+	p.registerInfix(token.PLUS, p.parseInfixExpression)
+	p.registerInfix(token.MINUS, p.parseInfixExpression)
+	p.registerInfix(token.NOT_EQUAL, p.parseInfixExpression)
+	p.registerInfix(token.EQUALS, p.parseInfixExpression)
+	p.registerInfix(token.DIVISION, p.parseInfixExpression)
+	p.registerInfix(token.MULTIPLICATION, p.parseInfixExpression)
+	p.registerInfix(token.LESS_THAN, p.parseInfixExpression)
+	p.registerInfix(token.GREATER_THAN, p.parseInfixExpression)
 
 	// we are calling nextToken twice at the intialization of the parser
 	// this is because we want to populate curToken and peekToken
@@ -161,6 +206,35 @@ func (p *Parser) parseIdentifier() (id ast.Expression) {
 	return id
 }
 
+// ParseExpression follow Pratt Parsing Algorithm
+//
+// Explanation:
+// Given
+//
+//  1. '*' has precedence of 2
+//
+//  2. '+' has precedence of 1
+//
+//     a + b * c * d + e
+//     1   2   2   1
+//
+// When this wants to evaluated, it picks 'a' and sees the operator '+'
+// where 'a' is the 'Left' and '+' is the operator. The Right is (b * c * d + e)
+// which is an expression, parsing this expression we have to check the next operator
+// after 'b'to know if a binds to b through + but no, that does not work because
+// the precedence of '*' is greater than '+' meaning it has more binding power and binds
+// b to c rather than a. It is very good to visualize the recursion
+//
+//	                      +
+//						/   \
+//					  +       e
+//		            /    \
+//	               a      *
+//	                    /   \
+//	                   b     *
+//	                        /  \
+//	                       c    d
+//	 (a + (b * (c * d))) + e
 func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	prefixFn := p.prefixParseFns[p.curToken.Type]
 	if prefixFn == nil {
@@ -169,6 +243,19 @@ func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	}
 
 	leftExp = prefixFn()
+
+	// keep parsing until we meet a semi-colon or we encounter an operator with
+	// precedence less than the current precedence
+	for !p.peekIs(token.SEMI_COLON) && precedence < p.peekPrecedence() {
+		infixFn := p.infixParseFns[p.peekToken.Type]
+		if infixFn == nil {
+			return leftExp
+		}
+
+		p.nextToken()
+
+		leftExp = infixFn(leftExp)
+	}
 
 	return leftExp
 }
@@ -201,6 +288,25 @@ func (p *Parser) parsePrefixExpression() ast.Expression {
 
 	// construct the right side in the prefix expression eg ! <5>
 	expression.Right = p.parseExpression(PREFIX)
+
+	return expression
+}
+
+func (p *Parser) parseInfixExpression(left ast.Expression) ast.Expression {
+
+	//left
+	expression := &ast.InfixExpression{
+		Token:    p.curToken,
+		Operator: p.curToken.Literal,
+		Left:     left,
+	}
+
+	precedence := p.currPrecedence()
+
+	p.nextToken()
+
+	// Root + Right
+	expression.Right = p.parseExpression(precedence)
 
 	return expression
 }

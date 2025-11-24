@@ -27,6 +27,7 @@ const (
 	DIVISION       TokenType = "/"
 	DECREMENT      TokenType = "--"
 	INCREMENT      TokenType = "++"
+	RAISE_TO_POWER TokenType = "^"
 
 	COMMA        TokenType = ","
 	SEMI_COLON   TokenType = ";"
@@ -48,7 +49,7 @@ const (
 	TRUE      TokenType = "true"
 	FALSE     TokenType = "FALSE"
 	FIRE      TokenType = "FIRE"
-	EQUALITY  TokenType = "=="
+	EQUALS    TokenType = "=="
 	NOT_EQUAL TokenType = "!="
 )
 
@@ -61,7 +62,7 @@ var KeyWords = map[string]TokenType{
 	"true":   TRUE,
 	"false":  FALSE,
 	"fire":   FIRE,
-	"==":     EQUALITY,
+	"==":     EQUALS,
 	"!=":     NOT_EQUAL,
 }
 

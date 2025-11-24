@@ -128,7 +128,7 @@ func TestLexer_FunctionDeclaration_Expression(t *testing.T) {
 		{token.SEMI_COLON, ";"},
 		{token.RIGHT_BRACE, "}"},
 		{token.INT, "10"},
-		{token.EQUALITY, "=="},
+		{token.EQUALS, "=="},
 		{token.INT, "10"},
 		{token.SEMI_COLON, ";"},
 		{token.INT, "10"},

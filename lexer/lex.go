@@ -28,7 +28,7 @@ func (l *Lexer) NextToken() token.Token {
 			curreChar := l.ch
 			l.readChar() // read next character
 			finalChar := string(curreChar) + string(l.ch)
-			tok = token.Token{Type: token.EQUALITY, Literal: finalChar}
+			tok = token.Token{Type: token.EQUALS, Literal: finalChar}
 		} else {
 			tok = l.newToken(token.ASSIGN, l.ch)
 		}

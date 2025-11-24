@@ -197,6 +197,71 @@ func TestParse_PrefixExpression(t *testing.T) {
 	}
 }
 
+func TestParse_InfixExpression(t *testing.T) {
+	// just for information purposes when studying trees data structure
+	// the in-order traversal mechanism follows this left-Root(operator)-Right pattern
+	// infixExpression is handled using in-order traversal where the root node is determined
+	// by precendence
+	//
+	// 5 + 5 becomes
+	//    (root -  operator)
+	// 	    +
+	// 	   / \
+	// 	  5	  5
+	// (left) (right)
+	infixtests := []struct {
+		input    string
+		left     int64
+		operator string
+		right    int64
+	}{
+		{"5+5", 5, "+", 5},
+		{"5-5", 5, "-", 5},
+		{"5 == 5", 5, "==", 5},
+		{"5*5", 5, "*", 5},
+		{"5<5", 5, "<", 5},
+		{"5>5", 5, ">", 5},
+		{"5/5", 5, "/", 5},
+	}
+
+	for _, tt := range infixtests {
+		lexer := lexer.New(tt.input)
+		parser := New(lexer)
+
+		program := parser.ParseProgram()
+		checkParserErrors(t, parser)
+
+		if len(program.Statements) != 1 {
+			t.Fatalf("program.Statements does not contain %d statement, got=%d\n %v", 1, len(program.Statements), program.Statements)
+		}
+
+		stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+		if !ok {
+			t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+		}
+
+		expression, ok := stmt.Expression.(*ast.InfixExpression)
+		if !ok {
+			t.Fatalf("expression is not ast.InfixExpression. got=%T", stmt.Expression)
+		}
+
+		// Left
+		if !testIntegerLiteral(t, expression.Left, tt.left) {
+			return
+		}
+
+		// Root
+		if expression.Operator != tt.operator {
+			t.Fatalf("expression.Operator is not '%s'. got=%s", tt.operator, expression.Operator)
+		}
+
+		// Right
+		if !testIntegerLiteral(t, expression.Right, tt.right) {
+			return
+		}
+	}
+}
+
 func testReturnStatement(t *testing.T, stmt ast.Statement) (passed bool) {
 	returnStmt, ok := stmt.(*ast.ReturnStatement)
 	if !ok {

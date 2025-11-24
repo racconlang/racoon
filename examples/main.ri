@@ -1,0 +1,19 @@
+module main
+
+import (
+    "http",
+    "os",
+    "io"
+)
+
+fun main() {
+    ch = make chan int
+    spawn send(ch)
+    val = <-ch
+
+    print(val)
+}
+
+fun send(ch chan int) {
+    ch <- 1
+}
