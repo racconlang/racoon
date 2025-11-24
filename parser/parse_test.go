@@ -262,6 +262,35 @@ func TestParse_InfixExpression(t *testing.T) {
 	}
 }
 
+func TestParse_OperatorPrecedenceParsing(t *testing.T) {
+	tests := []struct {
+		input    string
+		expected string
+	}{
+		{
+			input:    "-a * b",
+			expected: "((-a) * b)",
+		},
+		{
+			input:    "a + b * c * d + e",
+			expected: "((a + (b * (c * d))) + e)",
+		},
+	}
+
+	for _, tt := range tests {
+		lexer := lexer.New(tt.input)
+		parser := New(lexer)
+
+		program := parser.ParseProgram()
+		checkParserErrors(t, parser)
+
+		actual := program.String()
+		if actual != tt.expected {
+			t.Errorf("expected=%q, got=%q", tt.expected, actual)
+		}
+	}
+}
+
 func testReturnStatement(t *testing.T, stmt ast.Statement) (passed bool) {
 	returnStmt, ok := stmt.(*ast.ReturnStatement)
 	if !ok {

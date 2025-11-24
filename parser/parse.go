@@ -221,7 +221,7 @@ func (p *Parser) parseIdentifier() (id ast.Expression) {
 // When this wants to evaluated, it picks 'a' and sees the operator '+'
 // where 'a' is the 'Left' and '+' is the operator. The Right is (b * c * d + e)
 // which is an expression, parsing this expression we have to check the next operator
-// after 'b'to know if a binds to b through + but no, that does not work because
+// after 'b' to know if a binds to b through + but no, that does not work because
 // the precedence of '*' is greater than '+' meaning it has more binding power and binds
 // b to c rather than a. It is very good to visualize the recursion
 //
@@ -231,10 +231,12 @@ func (p *Parser) parseIdentifier() (id ast.Expression) {
 //		            /    \
 //	               a      *
 //	                    /   \
-//	                   b     *
-//	                        /  \
-//	                       c    d
-//	 (a + (b * (c * d))) + e
+//	                   *     d
+//	                 /  \
+//	                b    c
+//	 ((a + ((b * c) * d)) + e)
+//
+// In-Order traversal starts from Left to Root to Right
 func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	prefixFn := p.prefixParseFns[p.curToken.Type]
 	if prefixFn == nil {
@@ -246,6 +248,10 @@ func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 
 	// keep parsing until we meet a semi-colon or we encounter an operator with
 	// precedence less than the current precedence then break the recursion
+	//
+	// in the example case of b * c * d it translate to (b * c) * d because
+	// the precedence of the first '*' not less than the next operator's precedence
+	// (in this case '*') it breaks the recursion and evaluates b * c.
 	for !p.peekIs(token.SEMI_COLON) && precedence < p.peekPrecedence() {
 		infixFn := p.infixParseFns[p.peekToken.Type]
 		if infixFn == nil {
