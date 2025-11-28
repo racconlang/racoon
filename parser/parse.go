@@ -250,8 +250,8 @@ func (p *Parser) parseExpression(precedence int) (leftExp ast.Expression) {
 	// precedence less than the current precedence then break the recursion
 	//
 	// in the example case of b * c * d it translate to (b * c) * d because
-	// the precedence of the first '*' not less than the next operator's precedence
-	// (in this case '*') it breaks the recursion and evaluates b * c.
+	// the precedence of the first '*' not less than the next operator's
+	// precedence (in this case '*') it breaks the recursion and evaluates b * c.
 	for !p.peekIs(token.SEMI_COLON) && precedence < p.peekPrecedence() {
 		infixFn := p.infixParseFns[p.peekToken.Type]
 		if infixFn == nil {

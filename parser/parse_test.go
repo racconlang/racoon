@@ -273,7 +273,23 @@ func TestParse_OperatorPrecedenceParsing(t *testing.T) {
 		},
 		{
 			input:    "a + b * c * d + e",
-			expected: "((a + (b * (c * d))) + e)",
+			expected: "((a + ((b * c) * d)) + e)",
+		},
+		{
+			input:    "!-a",
+			expected: "(!(-a))",
+		},
+		{
+			input:    "a + b + c",
+			expected: "((a + b) + c)",
+		},
+		{
+			input:    "a + b * c + d / e -f",
+			expected: "(((a + (b * c)) + (d / e)) - f)",
+		},
+		{
+			input:    "3 + 4 * 5 == 3 * 1 + 4 * 5",
+			expected: "((3 + (4 * 5)) == ((3 * 1) + (4 * 5)))",
 		},
 	}
 
