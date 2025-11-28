@@ -84,6 +84,7 @@ func New(l *lexer.Lexer) (p *Parser) {
 	p.registerPrefix(token.MINUS, p.parsePrefixExpression)
 	p.registerPrefix(token.TRUE, p.parseBoolean)
 	p.registerPrefix(token.FALSE, p.parseBoolean)
+	p.registerPrefix(token.IF, p.parseIfExpression)
 	p.registerPrefix(token.LEFT_PAREN, p.parseGroupedExpression)
 
 	p.infixParseFns = make(map[token.TokenType]infixParseFn)
@@ -294,6 +295,63 @@ func (p *Parser) parseGroupedExpression() (expr ast.Expression) {
 	}
 
 	return expr
+}
+
+// if condition { consequence } else { alternative }
+func (p *Parser) parseIfExpression() ast.Expression {
+	// if
+	exp := &ast.IfExpression{
+		Token: p.curToken,
+	}
+	p.nextToken()
+
+	// condition
+	exp.Condition = p.parseExpression(LOWEST)
+
+	// {
+	if !p.expectPeek(token.LEFT_BRACE) {
+		return exp
+	}
+
+	// consequence }
+	exp.Consequence = p.parseBlockStatement()
+
+	// else
+	if p.peekIs(token.ELSE) {
+		p.nextToken()
+
+		// {
+		if !p.expectPeek(token.LEFT_BRACE) {
+			return exp
+		}
+
+		// alternative }
+		exp.Alternative = p.parseBlockStatement()
+	}
+
+	return exp
+}
+
+// parseBlockStatement calls the parseStatement till encounters a '}', the '}' marks
+// then end of a block statement
+//
+// <[]statements> } else {<[]statements>}
+func (p *Parser) parseBlockStatement() *ast.BlockStatement {
+	blockStmt := &ast.BlockStatement{Token: p.curToken}
+	blockStmt.Statements = []ast.Statement{}
+
+	p.nextToken()
+
+	// <[]statements> }
+	for !p.curTokenIs(token.RIGHT_BRACE) && !p.curTokenIs(token.EndOfFile) {
+		stmt := p.parseStatement()
+		if stmt != nil {
+			blockStmt.Statements = append(blockStmt.Statements, stmt)
+		}
+		p.nextToken()
+	}
+
+	return blockStmt
 }
 
 // parse prefix expressions like !5, -20, !isTaken

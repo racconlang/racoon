@@ -87,17 +87,8 @@ func TestParse_IdentifierExpression(t *testing.T) {
 		t.Errorf("program.Statements[0] statement is not ast.ExpressionStatement, got=%T", program.Statements[0])
 	}
 
-	// get the identifier
-	ident, ok := stmt.Expression.(*ast.Identifier)
-	if !ok {
-		t.Fatalf("expression is not ast.Identifier, got=%T", stmt.Expression)
-	}
-	if ident.Value != "scores" {
-		t.Errorf("ident.Value is not %s. got=%T", input, ident.Value)
-	}
-
-	if ident.TokenLiteral() != "scores" {
-		t.Errorf("ident.TokenLiteral() is not %s. got=%T", input, ident.Value)
+	if !testIdentifier(t, stmt.Expression, input) {
+		return
 	}
 }
 
@@ -241,25 +232,8 @@ func TestParse_InfixExpression(t *testing.T) {
 			t.Fatalf("expression is not ast.InfixExpression. got=%T", stmt.Expression)
 		}
 
-		// Left
-		switch value := tt.left.(type) {
-		case bool:
-			testBooleanLiteral(t, expression.Left, value)
-		case int64:
-			testIntegerLiteral(t, expression.Left, value)
-		}
-
-		// Root
-		if expression.Operator != tt.operator {
-			t.Fatalf("expression.Operator is not '%s'. got=%s", tt.operator, expression.Operator)
-		}
-
-		// Right
-		switch value := tt.right.(type) {
-		case bool:
-			testBooleanLiteral(t, expression.Right, value)
-		case int64:
-			testIntegerLiteral(t, expression.Right, value)
+		if !testInfixExpression(t, expression, tt.left, tt.operator, tt.right) {
+			return
 		}
 	}
 }
@@ -373,6 +347,144 @@ func TestParse_BooleanExpression(t *testing.T) {
 	}
 }
 
+func TestParse_IfExpression(t *testing.T) {
+	input := `if a < b { a }`
+
+	lexer := lexer.New(input)
+	parser := New(lexer)
+
+	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
+	if len(program.Statements) != 1 {
+		t.Fatalf("program.Statements does not contain %d statement, got=%d\n", 1, len(program.Statements))
+	}
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+	}
+
+	// if
+	ifStmt, ok := stmt.Expression.(*ast.IfExpression)
+	if !ok {
+		t.Errorf("expression is not ast.IfExpression. got=%T", ifStmt)
+	}
+
+	// condition (a < b)
+	condition, ok := ifStmt.Condition.(*ast.InfixExpression)
+	if !ok {
+		t.Fatalf("condition expression is not ast.InfixExpression, got=%T", condition)
+	}
+
+	if !testInfixExpression(t, condition, "a", "<", "b") {
+		return
+	}
+
+	// consequence { x }
+	if len(ifStmt.Consequence.Statements) != 1 {
+		t.Fatalf("Consequence.Statements does not contain %d statement, got=%d\n", 1, len(ifStmt.Consequence.Statements))
+	}
+
+	consequence, ok := ifStmt.Consequence.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("Statements[0] is not ast.ExpressionStatement. got=%T", ifStmt.Consequence.Statements[0])
+	}
+
+	if !testIdentifier(t, consequence.Expression, "a") {
+		return
+	}
+
+	// no else statements
+	if ifStmt.Alternative != nil {
+		t.Errorf("ifStmt.Alternative.Statements was not nil. got=%v", ifStmt.Alternative)
+	}
+}
+
+func TestParse_IfElseExpression(t *testing.T) {
+	input := `if a < b { a } else { b }`
+
+	lexer := lexer.New(input)
+	parser := New(lexer)
+
+	program := parser.ParseProgram()
+	checkParserErrors(t, parser)
+
+	if len(program.Statements) != 1 {
+		t.Fatalf("program.Statements does not contain %d statement, got=%d\n", 1, len(program.Statements))
+	}
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+	}
+
+	// if
+	ifStmt, ok := stmt.Expression.(*ast.IfExpression)
+	if !ok {
+		t.Errorf("expression is not ast.IfExpression. got=%T", ifStmt)
+	}
+
+	// condition (a < b)
+	condition, ok := ifStmt.Condition.(*ast.InfixExpression)
+	if !ok {
+		t.Fatalf("condition expression is not ast.InfixExpression, got=%T", condition)
+	}
+
+	if !testInfixExpression(t, condition, "a", "<", "b") {
+		return
+	}
+
+	// consequence { x }
+	if len(ifStmt.Consequence.Statements) != 1 {
+		t.Fatalf("Consequence.Statements does not contain %d statement, got=%d\n", 1, len(ifStmt.Consequence.Statements))
+	}
+
+	consequence, ok := ifStmt.Consequence.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("Statements[0] is not ast.ExpressionStatement. got=%T", ifStmt.Consequence.Statements[0])
+	}
+
+	if !testIdentifier(t, consequence.Expression, "a") {
+		return
+	}
+
+	alternative, ok := ifStmt.Alternative.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("Statements[0] is not ast.ExpressionStatement. got=%T", ifStmt.Consequence.Statements[0])
+	}
+
+	// else statement
+	if !testIdentifier(t, alternative.Expression, "b") {
+		return
+	}
+}
+
+func testInfixExpression(t *testing.T, expr *ast.InfixExpression, left, operator, right any) bool {
+	// Left
+	switch value := left.(type) {
+	case bool:
+		return testBooleanLiteral(t, expr.Left, value)
+	case int64:
+		return testIntegerLiteral(t, expr.Left, value)
+	}
+
+	// Root
+	if expr.Operator != operator {
+		t.Fatalf("expression.Operator is not '%s'. got=%s", operator, expr.Operator)
+	}
+
+	// Right
+	switch value := right.(type) {
+	case bool:
+		return testBooleanLiteral(t, expr.Right, value)
+	case int64:
+		return testIntegerLiteral(t, expr.Right, value)
+	}
+
+	return true
+}
+
 func testBooleanLiteral(t *testing.T, exp ast.Expression, val bool) bool {
 	boolExpr, ok := exp.(*ast.Boolean)
 	if !ok {
@@ -453,6 +565,23 @@ func testLetStatement(t *testing.T, stmt ast.Statement, identifier string) (pass
 
 	passed = true
 	return passed
+}
+
+func testIdentifier(t *testing.T, stmt ast.Expression, input string) bool {
+	// get the identifier
+	ident, ok := stmt.(*ast.Identifier)
+	if !ok {
+		t.Fatalf("expression is not ast.Identifier, got=%T", stmt)
+	}
+	if ident.Value != input {
+		t.Errorf("ident.Value is not %s. got=%v", input, ident.Value)
+	}
+
+	if ident.TokenLiteral() != input {
+		t.Errorf("ident.TokenLiteral() is not %s. got=%v", input, ident.Value)
+	}
+
+	return true
 }
 
 func checkParserErrors(t *testing.T, p *Parser) {

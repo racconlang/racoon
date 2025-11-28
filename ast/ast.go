@@ -187,3 +187,48 @@ type Boolean struct {
 func (b *Boolean) TokenLiteral() string { return b.Token.Literal }
 func (b *Boolean) expressionNode()      {}
 func (b *Boolean) String() string       { return b.Token.Literal }
+
+type IfExpression struct {
+	Token       token.Token
+	Condition   Expression
+	Consequence *BlockStatement
+	Alternative *BlockStatement
+}
+
+func (ie *IfExpression) TokenLiteral() string { return ie.Token.Literal }
+func (ie *IfExpression) expressionNode()      {}
+func (ie *IfExpression) String() string {
+	// if (condition) consequence else alternative
+	var result bytes.Buffer
+
+	result.WriteString("if")
+	result.WriteString(ie.Condition.String())
+	result.WriteString(" ")
+	result.WriteString(ie.Consequence.String())
+
+	// the else block is optional
+	if ie.Alternative != nil {
+		result.WriteString("else ")
+		result.WriteString(ie.Alternative.String())
+	}
+
+	return result.String()
+}
+
+// BlockStatement is a statement that is enclosed between the {...}
+type BlockStatement struct {
+	Token      token.Token // {
+	Statements []Statement
+}
+
+func (bs *BlockStatement) TokenLiteral() string { return bs.Token.Literal }
+func (bs *BlockStatement) statementNode()       {}
+func (bs *BlockStatement) String() string {
+	var result bytes.Buffer
+
+	for _, stmt := range bs.Statements {
+		result.WriteString(stmt.String())
+	}
+
+	return result.String()
+}
