@@ -99,7 +99,6 @@ func TestParse_IdentifierExpression(t *testing.T) {
 	if ident.TokenLiteral() != "scores" {
 		t.Errorf("ident.TokenLiteral() is not %s. got=%T", input, ident.Value)
 	}
-
 }
 
 func TestParse_IntegerLiteralExpression(t *testing.T) {
@@ -129,17 +128,27 @@ func TestParse_PrefixExpression(t *testing.T) {
 	tests := []struct {
 		input    string
 		operator string
-		intValue int64
+		val      interface{}
 	}{
 		{
 			input:    "!5",
 			operator: "!",
-			intValue: 5,
+			val:      5,
 		},
 		{
 			input:    "-5",
 			operator: "-",
-			intValue: 5,
+			val:      5,
+		},
+		{
+			input:    "!true",
+			operator: "!",
+			val:      true,
+		},
+		{
+			input:    "!false",
+			operator: "!",
+			val:      false,
 		},
 	}
 
@@ -168,10 +177,15 @@ func TestParse_PrefixExpression(t *testing.T) {
 			t.Fatalf("prefix.Operator is not %s. got=%s", tt.operator, prefixExp.Operator)
 		}
 
-		// NOTE: when testing prefix expressions the integer is always stored in the Right property of
+		// Left
+		//
+		// NOTE: when testing prefix expressions the integer/boolean is always stored in the Right property of
 		// then PrefixExpression meaning that is what should be tested not the whole prefix expression
-		if !testIntegerLiteral(t, prefixExp.Right, tt.intValue) {
-			return
+		switch value := tt.val.(type) {
+		case bool:
+			testBooleanLiteral(t, prefixExp.Right, value)
+		case int64:
+			testIntegerLiteral(t, prefixExp.Right, value)
 		}
 	}
 }
@@ -190,9 +204,9 @@ func TestParse_InfixExpression(t *testing.T) {
 	// (left) (right)
 	infixtests := []struct {
 		input    string
-		left     int64
+		left     interface{}
 		operator string
-		right    int64
+		right    interface{}
 	}{
 		{"5+5", 5, "+", 5},
 		{"5-5", 5, "-", 5},
@@ -201,6 +215,9 @@ func TestParse_InfixExpression(t *testing.T) {
 		{"5<5", 5, "<", 5},
 		{"5>5", 5, ">", 5},
 		{"5/5", 5, "/", 5},
+		{"true==true", true, "==", true},
+		{"true != false", true, "!=", false},
+		{"false==false", false, "==", false},
 	}
 
 	for _, tt := range infixtests {
@@ -225,8 +242,11 @@ func TestParse_InfixExpression(t *testing.T) {
 		}
 
 		// Left
-		if !testIntegerLiteral(t, expression.Left, tt.left) {
-			return
+		switch value := tt.left.(type) {
+		case bool:
+			testBooleanLiteral(t, expression.Left, value)
+		case int64:
+			testIntegerLiteral(t, expression.Left, value)
 		}
 
 		// Root
@@ -235,8 +255,11 @@ func TestParse_InfixExpression(t *testing.T) {
 		}
 
 		// Right
-		if !testIntegerLiteral(t, expression.Right, tt.right) {
-			return
+		switch value := tt.right.(type) {
+		case bool:
+			testBooleanLiteral(t, expression.Right, value)
+		case int64:
+			testIntegerLiteral(t, expression.Right, value)
 		}
 	}
 }
@@ -246,6 +269,22 @@ func TestParse_OperatorPrecedenceParsing(t *testing.T) {
 		input    string
 		expected string
 	}{
+		{
+			input:    "true",
+			expected: "true",
+		},
+		{
+			input:    "false",
+			expected: "false",
+		},
+		{
+			input:    "3 > 5 == false",
+			expected: "((3 > 5) == false)",
+		},
+		{
+			input:    "3 > 5 == true",
+			expected: "((3 > 5) == true)",
+		},
 		{
 			input:    "-a * b",
 			expected: "((-a) * b)",
@@ -311,19 +350,28 @@ func TestParse_BooleanExpression(t *testing.T) {
 			t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
 		}
 
-		boolExpression, ok := stmt.Expression.(*ast.Boolean)
-		if !ok {
-			t.Fatalf("expression is not ast.Boolean. got=%T", stmt.Expression)
+		if !testBooleanLiteral(t, stmt.Expression, tt.val) {
+			return
 		}
 
-		if boolExpression.Value != tt.val {
-			t.Errorf("boolExperession.Value is not %t. got=%T", tt.val, boolExpression.Value)
-		}
-
-		if boolExpression.TokenLiteral() != tt.input {
-			t.Errorf("ident.TokenLiteral() is not %s. got=%T", tt.input, boolExpression.Value)
-		}
 	}
+}
+
+func testBooleanLiteral(t *testing.T, exp ast.Expression, val bool) bool {
+	boolExpr, ok := exp.(*ast.Boolean)
+	if !ok {
+		t.Fatalf("expression is not ast.Boolean. got=%T", boolExpr)
+	}
+
+	if boolExpr.Value != val {
+		t.Errorf("boolExpr.Value is not %t. got=%T", val, boolExpr.Value)
+	}
+
+	if boolExpr.TokenLiteral() != fmt.Sprintf("%v", boolExpr.Value) {
+		t.Errorf("boolExpr.TokenLiteral() is not %t. got=%T", val, boolExpr.Value)
+	}
+
+	return true
 }
 
 func testIntegerLiteral(t *testing.T, stmt ast.Expression, value int64) (passed bool) {
