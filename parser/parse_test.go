@@ -278,6 +278,22 @@ func TestParse_OperatorPrecedenceParsing(t *testing.T) {
 			expected: "false",
 		},
 		{
+			input:    "1 + (2+3) + 4",
+			expected: "((1 + (2 + 3)) + 4)",
+		},
+		{
+			input:    "(5 + 5) * 2",
+			expected: "((5 + 5) * 2)",
+		},
+		{
+			input:    "-(5 + 5)",
+			expected: "(-(5 + 5))",
+		},
+		{
+			input:    "!(true == true)",
+			expected: "(!(true == true))",
+		},
+		{
 			input:    "3 > 5 == false",
 			expected: "((3 > 5) == false)",
 		},
