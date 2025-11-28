@@ -178,3 +178,12 @@ func (id *InfixExpression) String() string {
 
 	return result.String()
 }
+
+type Boolean struct {
+	Token token.Token // True or False
+	Value bool
+}
+
+func (b *Boolean) TokenLiteral() string { return b.Token.Literal }
+func (b *Boolean) expressionNode()      {}
+func (b *Boolean) String() string       { return b.Token.Literal }

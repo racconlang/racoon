@@ -68,7 +68,7 @@ func TestParse_ReturnStatement(t *testing.T) {
 	}
 }
 
-func TestParse_Expression(t *testing.T) {
+func TestParse_IdentifierExpression(t *testing.T) {
 	input := "scores"
 
 	l := lexer.New(input)
@@ -123,27 +123,6 @@ func TestParse_IntegerLiteralExpression(t *testing.T) {
 	if !testIntegerLiteral(t, stmt.Expression, 5) {
 		return
 	}
-}
-
-func testIntegerLiteral(t *testing.T, stmt ast.Expression, value int64) (passed bool) {
-	intLiteral, ok := stmt.(*ast.IntegerLiteral)
-	if !ok {
-		t.Errorf("expression is not ast.IntegerLiteral, got=%T", stmt)
-		return passed
-	}
-
-	if intLiteral.Value != value {
-		t.Errorf("integer literal value not %d, got=%d", 5, intLiteral.Value)
-		return passed
-	}
-
-	if intLiteral.TokenLiteral() != fmt.Sprintf("%d", value) {
-		t.Errorf("intLiteral.TokenLiteral() not %d. got=%s", value, intLiteral.TokenLiteral())
-		return passed
-	}
-
-	passed = true
-	return passed
 }
 
 func TestParse_PrefixExpression(t *testing.T) {
@@ -305,6 +284,67 @@ func TestParse_OperatorPrecedenceParsing(t *testing.T) {
 			t.Errorf("expected=%q, got=%q", tt.expected, actual)
 		}
 	}
+}
+
+func TestParse_BooleanExpression(t *testing.T) {
+	tests := []struct {
+		input string
+		val   bool
+	}{
+		{input: "true", val: true},
+		{input: "false", val: false},
+	}
+
+	for _, tt := range tests {
+		lexer := lexer.New(tt.input)
+		parser := New(lexer)
+
+		program := parser.ParseProgram()
+		checkParserErrors(t, parser)
+
+		if len(program.Statements) != 1 {
+			t.Fatalf("program.Statements does not contain %d statement, got=%d\n", 1, len(program.Statements))
+		}
+
+		stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+		if !ok {
+			t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+		}
+
+		boolExpression, ok := stmt.Expression.(*ast.Boolean)
+		if !ok {
+			t.Fatalf("expression is not ast.Boolean. got=%T", stmt.Expression)
+		}
+
+		if boolExpression.Value != tt.val {
+			t.Errorf("boolExperession.Value is not %t. got=%T", tt.val, boolExpression.Value)
+		}
+
+		if boolExpression.TokenLiteral() != tt.input {
+			t.Errorf("ident.TokenLiteral() is not %s. got=%T", tt.input, boolExpression.Value)
+		}
+	}
+}
+
+func testIntegerLiteral(t *testing.T, stmt ast.Expression, value int64) (passed bool) {
+	intLiteral, ok := stmt.(*ast.IntegerLiteral)
+	if !ok {
+		t.Errorf("expression is not ast.IntegerLiteral, got=%T", stmt)
+		return passed
+	}
+
+	if intLiteral.Value != value {
+		t.Errorf("integer literal value not %d, got=%d", 5, intLiteral.Value)
+		return passed
+	}
+
+	if intLiteral.TokenLiteral() != fmt.Sprintf("%d", value) {
+		t.Errorf("intLiteral.TokenLiteral() not %d. got=%s", value, intLiteral.TokenLiteral())
+		return passed
+	}
+
+	passed = true
+	return passed
 }
 
 func testReturnStatement(t *testing.T, stmt ast.Statement) (passed bool) {
