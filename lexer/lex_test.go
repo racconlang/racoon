@@ -59,7 +59,7 @@ func TestLexer_FunctionDeclaration_Expression(t *testing.T) {
 		}
 		10 == 10;
 		10 != 9;
-		`
+		match {};`
 
 	tests := []TestStruct{
 		{token.LET, "let"},
@@ -134,6 +134,10 @@ func TestLexer_FunctionDeclaration_Expression(t *testing.T) {
 		{token.INT, "10"},
 		{token.NOT_EQUAL, "!="},
 		{token.INT, "9"},
+		{token.SEMI_COLON, ";"},
+		{token.MATCH, "match"},
+		{token.LEFT_BRACE, "{"},
+		{token.RIGHT_BRACE, "}"},
 		{token.SEMI_COLON, ";"},
 		{token.EndOfFile, ""},
 	}

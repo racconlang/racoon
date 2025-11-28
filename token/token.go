@@ -44,6 +44,7 @@ const (
 	FUNCTION  TokenType = "FUNCTION"
 	LET       TokenType = "LET"
 	IF        TokenType = "if"
+	MATCH     TokenType = "match"
 	ELSE      TokenType = "else"
 	RETURN    TokenType = "return"
 	TRUE      TokenType = "true"
@@ -59,6 +60,7 @@ var KeyWords = map[string]TokenType{
 	"if":     IF,
 	"else":   ELSE,
 	"return": RETURN,
+	"match":  MATCH,
 	"true":   TRUE,
 	"false":  FALSE,
 	"fire":   FIRE,
