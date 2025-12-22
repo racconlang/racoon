@@ -232,3 +232,29 @@ func (bs *BlockStatement) String() string {
 
 	return result.String()
 }
+
+type FunctionLiteral struct {
+	Token      token.Token
+	Parameters []*Identifier
+	Body       *BlockStatement
+}
+
+func (fl *FunctionLiteral) TokenLiteral() string { return fl.Token.Literal }
+func (fl *FunctionLiteral) statementNode()       {}
+func (fl *FunctionLiteral) String() string {
+	var result bytes.Buffer
+
+	result.WriteString("fn")
+	result.WriteString("(")
+	for i, param := range fl.Parameters {
+		if i != 0 {
+			result.WriteString(", ")
+		}
+		result.WriteString(param.String())
+	}
+	result.WriteString(") ")
+	result.WriteString(fl.Body.String())
+	result.WriteString("")
+
+	return result.String()
+}
