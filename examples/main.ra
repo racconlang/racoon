@@ -1,0 +1,31 @@
+module main
+
+uses "fmt"
+
+fn main() {
+    printName("John")
+}
+
+type Combined = String
+                or Int
+                or Bool
+                or Float
+
+fn printName[T is Combined](name: T) -> Combined {
+    return name
+}
+
+
+
+
+
+// for _, stmt := range exp.Statements {
+// 	switch stmt.(type) {
+// 	case *ast.Identifier:
+// 		passed = testIdentifier(t, stmt, )
+// 	case *ast.ReturnStatement:
+// 		passed = testReturnStatement(t, stmt)
+// 	case *ast.LetStatement:
+// 		passed = testLetStatement(t, stmt, "")
+// 	}
+// }

@@ -1,14 +1,15 @@
 module main
 
-import (
+uses (
     "http",
     "os",
-    "io"
+    "io",
+    "signal"
 )
 
 fun main() {
-    ch = make chan int
-    spawn send(ch)
+    ch = signal.New[Int]()
+    fire send(ch)
     val = <-ch
 
     print(val)

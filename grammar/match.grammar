@@ -1,0 +1,23 @@
+
+//Grammar Specification for GoRilla
+
+
+match_expr =
+    "match" expr "{" match_arm+ "}" ;
+    // match user.type { ... }
+
+match_arm =
+    pattern ( "if" guard )? "->" expr "," ;
+
+
+pattern =
+      literal
+    | identifier
+    | "_"
+    | pattern "|" pattern
+    | pattern ".." pattern
+    | "(" pattern_list ")"
+    | Type "{" field_patterns "}"
+    | EnumVariant "(" pattern ")" ;
+
+pattern_list = pattern ("," pattern)* ;
