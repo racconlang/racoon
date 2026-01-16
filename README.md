@@ -1,4 +1,4 @@
-# **🦝 racoon Programming Language**
+# **🦝 racoon**
 
 *A compiled, concurrent, Monkey-inspired language that generates real machine code — written in Go.*
 
@@ -78,7 +78,7 @@ It is designed for learning, experimentation, and as a serious example of buildi
 ```racoon
 let ch = chan int;
 
-spawn fn (ch chan int) {
+scamper fn (ch chan int) {
     ch <- 42;
 };
 
@@ -88,7 +88,7 @@ print(value);    # Output: 42
 
 Concurrency features include:
 
-* `spawn fn(){ ... }` — lightweight goroutines (“racoon-routines”)
+* `scamper fn(){ ... }` — lightweight goroutines (“racoon-routines”)
 * `chan T` — typed channels
 * `<-` send/receive syntax
 * Cooperative scheduler + runtime stack management
