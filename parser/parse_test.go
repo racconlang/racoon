@@ -44,6 +44,52 @@ func TestParse_LetStatement(t *testing.T) {
 	}
 }
 
+func TestFunctionLiteralParsing(t *testing.T) {
+	input := `
+	fn(x, y) {
+		return x + y;
+	}
+	`
+
+	l := lexer.New(input)
+	parser := New(l)
+	program := parser.ParseProgram()
+
+	checkParserErrors(t, parser)
+
+	if len(program.Statements) != 1 {
+		t.Fatalf("program.Statements does not contain %d statements. got=%d\n", 1, len(program.Statements))
+	}
+
+	stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+	}
+
+	function, ok := stmt.Expression.(*ast.FunctionLiteral)
+	if !ok {
+		t.Fatalf("stmt.Expression is not ast.FunctionLiteral. got=%T", stmt.Expression)
+	}
+
+	if len(function.Parameters) != 2 {
+		t.Fatalf("function literal parameters wrong. want 2, got=%d\n", len(function.Parameters))
+	}
+
+	testLiteralExpression(t, function.Parameters[0], "x")
+	testLiteralExpression(t, function.Parameters[1], "y")
+
+	if len(function.Body.Statements) != 1 {
+		t.Fatalf("function.Body.Statements does not contain %d statements. got=%d\n", 1, len(function.Body.Statements))
+	}
+
+	bodyStmt, ok := function.Body.Statements[0].(*ast.ExpressionStatement)
+	if !ok {
+		t.Fatalf("function.Body.Statements[0] is not ast.ExpressionStatement. got=%T", function.Body.Statements[0])
+	}
+
+	testInfixExpression(t, bodyStmt.Expression, "x", "+", "y")
+}
+
 func TestParse_ReturnStatement(t *testing.T) {
 	input := `
 		return a;
@@ -460,7 +506,14 @@ func TestParse_IfElseExpression(t *testing.T) {
 	}
 }
 
-func testInfixExpression(t *testing.T, expr *ast.InfixExpression, left, operator, right any) bool {
+func testInfixExpression(t *testing.T, inputExpr ast.Expression, left, operator, right any) bool {
+	// validate that the input expression is an ast.Expression
+
+	expr, ok := inputExpr.(*ast.InfixExpression)
+	if !ok {
+		t.Fatalf("expression is not ast.InfixExpression. got=%T", inputExpr)
+	}
+
 	// Left
 	switch value := left.(type) {
 	case bool:
@@ -565,6 +618,19 @@ func testLetStatement(t *testing.T, stmt ast.Statement, identifier string) (pass
 
 	passed = true
 	return passed
+}
+
+func testLiteralExpression(t *testing.T, exp ast.Expression, expected interface{}) bool {
+	switch v := expected.(type) {
+	case int:
+		return testIntegerLiteral(t, exp, int64(v))
+	case string:
+		return testIdentifier(t, exp, v)
+	case bool:
+		return testBooleanLiteral(t, exp, v)
+	}
+	t.Errorf("type of expression not handled. got=%T", exp)
+	return false
 }
 
 func testIdentifier(t *testing.T, stmt ast.Expression, input string) bool {

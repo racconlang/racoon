@@ -233,14 +233,15 @@ func (bs *BlockStatement) String() string {
 	return result.String()
 }
 
+// fn <parameters> <block statement>
 type FunctionLiteral struct {
-	Token      token.Token
+	Token      token.Token //fn
 	Parameters []*Identifier
 	Body       *BlockStatement
 }
 
+func (fl *FunctionLiteral) expressionNode()      {}
 func (fl *FunctionLiteral) TokenLiteral() string { return fl.Token.Literal }
-func (fl *FunctionLiteral) statementNode()       {}
 func (fl *FunctionLiteral) String() string {
 	var result bytes.Buffer
 
