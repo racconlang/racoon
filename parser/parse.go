@@ -86,6 +86,7 @@ func New(l *lexer.Lexer) (p *Parser) {
 	p.registerPrefix(token.FALSE, p.parseBoolean)
 	p.registerPrefix(token.IF, p.parseIfExpression)
 	p.registerPrefix(token.LEFT_PAREN, p.parseGroupedExpression)
+	p.registerPrefix(token.FUNCTION, p.parseFunctionExpression)
 
 	p.infixParseFns = make(map[token.TokenType]infixParseFn)
 	p.registerInfix(token.PLUS, p.parseInfixExpression)
@@ -285,6 +286,7 @@ func (p *Parser) parseIntegerLiteral() ast.Expression {
 	return literal
 }
 
+// ()
 func (p *Parser) parseGroupedExpression() (expr ast.Expression) {
 	p.nextToken()
 
@@ -295,6 +297,77 @@ func (p *Parser) parseGroupedExpression() (expr ast.Expression) {
 	}
 
 	return expr
+}
+
+// fun <name> <parameters> <function body (block statement)>
+func (p *Parser) parseFunctionExpression() ast.Expression {
+	// fun
+	expr := &ast.FunctionExpression{
+		Token: p.curToken,
+	}
+
+	// parse function name function <name> `print`
+	p.nextToken()
+	expr.Name = &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+
+	// if we don't have a '(' then it is malformed
+	// fun print()
+	//          ^
+	if !p.expectPeek(token.LEFT_PAREN) {
+		return nil
+	}
+
+	// <parameters> )
+	expr.Parameters = p.parseFunctionParams()
+
+	// expect to have a '{' signifying the start of the function body
+	if !p.expectPeek(token.LEFT_BRACE) {
+		return nil // malformed
+	}
+
+	// parse function body '{}'
+	expr.Body = p.parseBlockStatement()
+
+	return expr
+}
+
+// (), (param1), (param1, param2, param3)
+func (p *Parser) parseFunctionParams() []*ast.Identifier {
+	parameters := []*ast.Identifier{}
+
+	// if this function has no parameter
+	// fun print() {}
+	// if        ^
+	// then just return
+	if p.peekIs(token.RIGHT_PAREN) {
+		p.nextToken()
+		return parameters
+	}
+
+	// if there are parameters pick the first parameter
+	p.nextToken()
+
+	// first parameter and add to the parameter list
+	param := &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+	parameters = append(parameters, param)
+
+	// as long as there is a comma then there will be a parameter
+	// fun print(name, age, height) {}
+	for p.peekIs(token.COMMA) {
+		p.nextToken() // move pass the comma
+		p.nextToken() // move to the current parameter
+
+		// add the parameter to the parameters lists
+		param := &ast.Identifier{Token: p.curToken, Value: p.curToken.Literal}
+		parameters = append(parameters, param)
+	}
+
+	// if we don't get a ')' closet parenthesis then it is malformed
+	if !p.expectPeek(token.RIGHT_PAREN) {
+		return nil
+	}
+
+	return parameters
 }
 
 // if condition { consequence } else { alternative }
@@ -405,7 +478,7 @@ func (p *Parser) peekIs(tType token.TokenType) bool {
 func (p *Parser) expectPeek(expectation token.TokenType) bool {
 	// compare the current token and the expected type of token
 	if p.peekIs(expectation) {
-		p.nextToken() // move cursor forward
+		p.nextToken() // move cursor to expectation
 		return true
 	}
 	p.peekError(expectation) // track error, wrong expectation
@@ -421,7 +494,7 @@ func (p *Parser) registerInfix(tType token.TokenType, fn infixParseFn) {
 }
 
 func (p *Parser) peekError(t token.TokenType) {
-	errMsg := fmt.Sprintf("expected next token to be %s, got %s insted", t, p.peekToken.Type)
+	errMsg := fmt.Sprintf("expected next token to be %s, got %s instead", t, p.peekToken.Type)
 	p.errors = append(p.errors, errMsg)
 }
 

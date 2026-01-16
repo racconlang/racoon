@@ -44,11 +44,9 @@ func TestParse_LetStatement(t *testing.T) {
 	}
 }
 
-func TestFunctionLiteralParsing(t *testing.T) {
+func TestFunctionExpressionParsing(t *testing.T) {
 	input := `
-	fn(x, y) {
-		return x + y;
-	}
+		fun add(x,y) { x + y }
 	`
 
 	l := lexer.New(input)
@@ -66,13 +64,17 @@ func TestFunctionLiteralParsing(t *testing.T) {
 		t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
 	}
 
-	function, ok := stmt.Expression.(*ast.FunctionLiteral)
+	function, ok := stmt.Expression.(*ast.FunctionExpression)
 	if !ok {
 		t.Fatalf("stmt.Expression is not ast.FunctionLiteral. got=%T", stmt.Expression)
 	}
 
+	if function.Name.String() != "add" {
+		t.Fatalf("expected function expression name=add, got=%s", function.Name.String())
+	}
+
 	if len(function.Parameters) != 2 {
-		t.Fatalf("function literal parameters wrong. want 2, got=%d\n", len(function.Parameters))
+		t.Fatalf("function expression parameters wrong. want 2, got=%d\n", len(function.Parameters))
 	}
 
 	testLiteralExpression(t, function.Parameters[0], "x")
@@ -88,6 +90,78 @@ func TestFunctionLiteralParsing(t *testing.T) {
 	}
 
 	testInfixExpression(t, bodyStmt.Expression, "x", "+", "y")
+}
+
+func TestFunctionParametersParsing(t *testing.T) {
+	tests := map[string]struct {
+		input      string
+		fnName     string
+		paremeters []string
+		body       []string
+	}{
+		"no parameter": {
+			input:      `fun print(){}`,
+			fnName:     "print",
+			paremeters: []string{},
+			body:       []string{},
+		},
+		"one parameter": {
+			input: `fun toLower(name){
+			 	name
+			}`,
+			fnName:     "toLower",
+			paremeters: []string{"name"},
+			body:       []string{"name"},
+		},
+		"multiple parameters": {
+			input:      `fun concatenate(name, age){ name + age }`,
+			fnName:     "concatenate",
+			paremeters: []string{"name", "age"},
+			body:       []string{"name + age"},
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			l := lexer.New(test.input)
+			p := New(l)
+			program := p.ParseProgram()
+
+			checkParserErrors(t, p)
+
+			if len(program.Statements) != 1 {
+				t.Fatalf("program.Statements does not contain %d statements. got=%d\n", 1, len(program.Statements))
+			}
+
+			stmt, ok := program.Statements[0].(*ast.ExpressionStatement)
+			if !ok {
+				t.Fatalf("program.Statements[0] is not ast.ExpressionStatement. got=%T", program.Statements[0])
+			}
+
+			function, ok := stmt.Expression.(*ast.FunctionExpression)
+			if !ok {
+				t.Fatalf("stmt.Expression is not ast.FunctionLiteral. got=%T", stmt.Expression)
+			}
+
+			if function.Name.String() != test.fnName {
+				t.Fatalf("expected function expression name=%s, got=%s", test.fnName, function.Name.String())
+			}
+
+			if len(function.Parameters) != len(test.paremeters) {
+				t.Fatalf("expected function parameter length to %d, got %d", len(function.Parameters), len(test.paremeters))
+			}
+
+			for idx, value := range test.paremeters {
+				testLiteralExpression(t, function.Parameters[idx], value)
+			}
+
+			if len(function.Body.Statements) != len(test.body) {
+				t.Fatalf("expected function.Body.Statements to %d statements. got=%d\n", len(test.body), len(function.Body.Statements))
+			}
+		})
+	}
 }
 
 func TestParse_ReturnStatement(t *testing.T) {

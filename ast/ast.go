@@ -234,27 +234,31 @@ func (bs *BlockStatement) String() string {
 }
 
 // fn <parameters> <block statement>
-type FunctionLiteral struct {
+type FunctionExpression struct {
 	Token      token.Token //fn
+	Name       *Identifier
 	Parameters []*Identifier
 	Body       *BlockStatement
 }
 
-func (fl *FunctionLiteral) expressionNode()      {}
-func (fl *FunctionLiteral) TokenLiteral() string { return fl.Token.Literal }
-func (fl *FunctionLiteral) String() string {
+func (fl *FunctionExpression) expressionNode()      {}
+func (fl *FunctionExpression) TokenLiteral() string { return fl.Token.Literal }
+func (fl *FunctionExpression) String() string {
 	var result bytes.Buffer
 
-	result.WriteString("fn")
-	result.WriteString("(")
+	//example: fun print () {}
+
+	result.WriteString(fl.Token.Literal) // fun
+	result.WriteString(fl.Name.String()) // print
+	result.WriteString("(")              // (
 	for i, param := range fl.Parameters {
 		if i != 0 {
 			result.WriteString(", ")
 		}
 		result.WriteString(param.String())
 	}
-	result.WriteString(") ")
-	result.WriteString(fl.Body.String())
+	result.WriteString(") ")             // )
+	result.WriteString(fl.Body.String()) // {}
 	result.WriteString("")
 
 	return result.String()
