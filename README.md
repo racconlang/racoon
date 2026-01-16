@@ -1,4 +1,4 @@
-# **🦍 Gorilla Programming Language**
+# **🦝 racoon Programming Language**
 
 *A compiled, concurrent, Monkey-inspired language that generates real machine code — written in Go.*
 
@@ -10,17 +10,17 @@
 
 ## **📌 Overview**
 
-**gorilla** is a small, fast, and expressive systems programming language inspired by the *Monkey* language — but extended far beyond it.
+**racoon** is a small, fast, and expressive systems programming language inspired by the *Monkey* language — but extended far beyond it.
 
-Unlike Monkey’s interpreter-based approach, **gorilla is a real compiler**:
+Unlike Monkey’s interpreter-based approach, **racoon is a real compiler**:
 
 * No bytecode
 * No virtual machine
 * No interpreter
 
-gorilla compiles `.ri` source files into **x86-64 assembly** and then into **native machine code** (ELF/Mach-O), allowing programs to run at full native speed.
+racoon compiles `.ra` source files into **x86-64 assembly** and then into **native machine code** (ELF/Mach-O), allowing programs to run at full native speed.
 
-gorilla also ships with **native concurrency**, modeled after Go’s lightweight goroutines and channel-based communication — but implemented at the compiler/code generation level.
+racoon also ships with **native concurrency**, modeled after Go’s lightweight goroutines and channel-based communication — but implemented at the compiler/code generation level.
 
 It is designed for learning, experimentation, and as a serious example of building a modern compiled language from scratch in Go.
 
@@ -33,7 +33,7 @@ It is designed for learning, experimentation, and as a serious example of buildi
 * **🚀 Zero-VM execution**: emits native binaries
 * **🧵 Built-in concurrency primitives**
 
-  * gorilla-routines (`spawn`)
+  * racoon-routines (`spawn`)
   * channels (`chan`)
   * scheduler implemented at the runtime layer
 * **🛠 Written completely in Go**
@@ -46,7 +46,7 @@ It is designed for learning, experimentation, and as a serious example of buildi
 ## **🧩 Architecture**
 
 ```
-             Source Code (.ri)
+             Source Code (.ra)
                     |
                   Lexer
                     |
@@ -73,9 +73,9 @@ It is designed for learning, experimentation, and as a serious example of buildi
 
 ---
 
-## **🧵 gorilla Concurrency Example**
+## **🧵 racoon Concurrency Example**
 
-```gorilla
+```racoon
 let ch = chan int;
 
 spawn fn (ch chan int) {
@@ -88,7 +88,7 @@ print(value);    # Output: 42
 
 Concurrency features include:
 
-* `spawn fn(){ ... }` — lightweight goroutines (“gorilla-routines”)
+* `spawn fn(){ ... }` — lightweight goroutines (“racoon-routines”)
 * `chan T` — typed channels
 * `<-` send/receive syntax
 * Cooperative scheduler + runtime stack management
@@ -97,9 +97,9 @@ Concurrency features include:
 
 ## **💡 Example Program**
 
-**`main.ri`**
+**`main.ra`**
 
-```gorilla
+```racoon
 let add = fn(a: int, b: int): int {
     return a + b;
 };
@@ -111,7 +111,7 @@ print(result);
 Compile:
 
 ```bash
-gorilla build main.ri
+racoon build main.ra
 ```
 
 Run:
@@ -131,10 +131,10 @@ Run:
 * `nasm` installed
 * Linux or macOS (Windows backend coming later)
 
-Install gorilla:
+Install racoon:
 
 ```bash
-go install github.com/tdadadavid/gorilla@latest
+go install github.com/racoonlang/racoon@latest
 ```
 
 ---
@@ -142,9 +142,9 @@ go install github.com/tdadadavid/gorilla@latest
 ## **📁 Project Structure**
 
 ```
-gorilla/
+racoon/
  ├── cmd/
- │    └── gorilla/          # CLI
+ │    └── racoon/          # CLI
  ├── lexer/               # Tokenizer
  ├── parser/              # Pratt parser
  ├── ast/                 # AST definitions
