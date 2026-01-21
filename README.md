@@ -256,3 +256,28 @@ Built with inspiration from:
 
 * *Writing a Compiler in Go* — Thorsten Ball
 * Go's scheduler and runtime design
+
+---
+
+* [Programming Language Resources](https://bernsteinbear.com/pl-resources/)
+* [Why is a Compiler](https://chisophugis.github.io/2026/01/04/compiler-engineering-in-practice-part-2-why-is-a-compiler.html)
+* [Braw](https://github.com/maxnut/braw)
+* [Practical Compiler Development using Java](https://compilerprogramming.github.io/prelim-impl-lang.html)
+* [Writing a compiler in C/C++](https://www.youtube.com/watch?v=vrRXIQDCCEk)
+* [TinyGO](https://github.com/tinygo-org/tinygo/tree/release)
+* [Liveness Analysis and Interference Graph](https://www.youtube.com/watch?v=eeXk_ec1n6g&list=PLmG_3qmc10qQKLgP2H_d2BHHzD3RQWBE_&index=9)
+* [Register Allocation and Graph Coloring](https://www.youtube.com/watch?v=eWp_-XCwN1A&list=PLmG_3qmc10qQKLgP2H_d2BHHzD3RQWBE_&index=10)
+* [Compiler Optimization Techniques](https://www.clear.rice.edu/comp512/Lectures/07Lab-Taxonomy.pdf)
+* [How to contribute to LLVM](https://developers.redhat.com/articles/2022/12/20/how-contribute-llvm#)
+* [TangoLLVM and Golang - ByteDance](https://llvm.org/devmtg/2025-10/slides/quick_talks/gu.pdf)
+* [Toy Compiler in LLVM and Go](https://ketansingh.me/posts/toy-compiler-with-llvm-and-go/)
+* [Introduction to LLVM IR](https://www.youtube.com/watch?v=CDKuH7SIgdM)
+* [Advanced LLVM Topics](https://www.youtube.com/watch?v=XK9xG4IGBeU&list=PLxNPSjHT5qvvfORx__OYrXM6pUK8aR8j0&index=1)
+* [Writing LLVM Optimizations](https://www.youtube.com/watch?v=MagR2KY8MQI)
+* [SSA Compiler Design](https://pfalcon.github.io/ssabook/latest/book.pdf)
+* [Alex Aiken - Youtube](https://www.youtube.com/playlist?list=PLEAYkSg4uSQ3yc_zf_f1GOxl5CZo0LVBb)
+
+---
+
+## **🤝 Compiler Jobs**
+1. [Github Repo](https://github.com/mgaudet/CompilerJobs)
